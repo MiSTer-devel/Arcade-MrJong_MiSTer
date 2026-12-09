@@ -161,7 +161,7 @@ video u_video(
   .blue          ( blue           ),
   .vram_cs       ( vram_cs        ),
   .cram_cs       ( cram_cs        ),
-  .flip          ( dsw[1] ^ hflip )
+  .flip          ( hflip          )
 );
 
 vdata u_vdata(
