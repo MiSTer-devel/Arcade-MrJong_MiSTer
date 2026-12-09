@@ -7,6 +7,7 @@ module core(
   input [7:0] p1,
   input [7:0] p2,
   input [7:0] dsw,
+  input       uflip,
 
   input [7:0]  ioctl_index,
   input        ioctl_download,
@@ -161,7 +162,8 @@ video u_video(
   .blue          ( blue           ),
   .vram_cs       ( vram_cs        ),
   .cram_cs       ( cram_cs        ),
-  .flip          ( dsw[1] ^ hflip )
+  .flip          ( dsw[1] ^ hflip ),
+  .uflip         ( uflip          )
 );
 
 vdata u_vdata(
