@@ -79,8 +79,13 @@ module video(
 
 );
 
-wire [8:0] hcount = flip ? (9'h200-hc)+1 : hc-1;
-wire [8:0] vcount = vc;
+// Screen flip (port 0 bit 2, written by the game) turns the whole picture
+// over, both axes. The Flip Screen DIP is only read by the game.
+wire [8:0] hcount = flip ? 9'h100-hc : hc-1;
+wire [8:0] vcount = flip ? 9'd255 - vc : vc;
+// sprites are drawn one line ahead into the line buffer, so when flipped
+// they are drawn for the logical line two above
+wire [8:0] svc = flip ? vcount - 9'd2 : vcount;
 wire [8:0] hc;
 wire [8:0] vc;
 
@@ -229,8 +234,8 @@ reg [3:0] sxc;
 wire spc0 = spr_data1[sxc[2:0]^{3{xflip}}];
 wire spc1 = spr_data2[sxc[2:0]^{3{xflip}}];
 
-wire [3:0] syc = yflip ? 4'd15 - (vcount - sy) : vcount - sy;
-wire [7:0] sxc2 = flip ? spram_data2+31 + sxc - 8'd16 : spram_data2 + sxc - 8'd16;
+wire [3:0] syc = yflip ? 4'd15 - (svc - sy) : svc - sy;
+wire [7:0] sxc2 = spram_data2 + sxc - 8'd16;
 reg [6:0] spn;
 reg [6:0] dlbuf[511:0];
 reg [1:0] state, next_state;
@@ -254,7 +259,7 @@ always @(posedge clk_sys) begin
         if (oldv != vcount) state <= 3;
       end
       1: begin
-        if (sid != 0 && vcount >= sy && vcount < sy + 16) begin
+        if (sid != 0 && svc >= sy && svc < sy + 16) begin
           sxc <= 0;
           spr_rom_addr <= xflip ? { sid, 1'b0, syc[3:0] } + syc[3] * 8 + 8 : { sid, 1'b0, syc[3:0] } + syc[3] * 8;
           next_state <= 2;
